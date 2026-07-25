@@ -56,6 +56,12 @@ const STRINGS = {
 
     'ads.notice': 'Ads keep MidiaTools free and local',
     'ads.notice.dismiss': 'Dismiss notice',
+    'ads.adblock.title': 'Ad blocker detected',
+    'ads.adblock.body':
+      'MidiaTools is free because of ads. Please disable your ad blocker for this site so we can keep it that way.',
+    'ads.adblock.reassurance':
+      'Your files still never leave your device — we only ask you to allow ads on this site.',
+    'ads.adblock.refresh': 'After disabling, refresh this page',
 
     'notFound.title': 'Page not found',
     'notFound.lead': 'The page you are looking for does not exist or has moved.',
@@ -120,6 +126,12 @@ const STRINGS = {
 
     'ads.notice': 'Anúncios mantêm o MidiaTools grátis e local',
     'ads.notice.dismiss': 'Fechar aviso',
+    'ads.adblock.title': 'Bloqueador de anúncios detectado',
+    'ads.adblock.body':
+      'O MidiaTools é gratuito graças aos anúncios. Desative o bloqueador de anúncios neste site para que possamos continuar assim.',
+    'ads.adblock.reassurance':
+      'Seus arquivos continuam só no seu dispositivo — pedimos apenas que permita anúncios neste site.',
+    'ads.adblock.refresh': 'Depois de desativar, atualize esta página',
 
     'notFound.title': 'Página não encontrada',
     'notFound.lead': 'A página que você procura não existe ou foi movida.',

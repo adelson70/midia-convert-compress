@@ -23,6 +23,12 @@ import { ads } from '@/features/ads/env';
             script.async = true;
             script.src = src;
             script.crossOrigin = 'anonymous';
+            script.onload = function () {
+              window.dispatchEvent(new Event('midiatools-ads-script-loaded'));
+            };
+            script.onerror = function () {
+              window.dispatchEvent(new Event('midiatools-ads-script-error'));
+            };
             document.head.appendChild(script);
             interactionEvents.forEach(function (type) {
               window.removeEventListener(type, load, listenerOpts);
