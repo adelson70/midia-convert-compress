@@ -1,0 +1,27 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPosts, postPath } from '@/features/blog/blog';
+import { SITE_NAME } from '@/i18n/config';
+
+const posts = await getPosts('en');
+const title = `Blog | ${SITE_NAME}`;
+const description = 'Guides on converting and compressing images privately in your browser.';
+---
+
+<BaseLayout title={title} description={description} canonical="/blog" alternates={{ en: '/blog', 'pt-BR': '/pt/blog' }}>
+  <main id="main" class="mx-auto max-w-3xl px-6 py-12">
+    <h1 class="text-h1">Blog</h1>
+    <ul class="mt-8 flex flex-col gap-6">
+      {
+        posts.map((post) => (
+          <li class="border-b border-border pb-6">
+            <a href={postPath(post.id, 'en')} class="text-h3 text-accent hover:underline">
+              {post.data.title}
+            </a>
+            <p class="mt-2 text-body-sm text-text-secondary">{post.data.description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </main>
+</BaseLayout>

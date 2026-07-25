@@ -1,0 +1,246 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ToolIcon from '@/components/icons/ToolIcon.astro';
+import HomeMediaWorkbench from '@/features/home/HomeMediaWorkbench';
+import { tools, isUtilityTool } from '@/features/tools/registry';
+import { TOOL_LOCALES, toolPath } from '@/features/tools/locales';
+import { parseConvertToolId } from '@/features/media/types';
+import { SITE_NAME, type Locale } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+import { getPosts } from '@/features/blog/blog';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const toolsPath = locale === 'en' ? '/tools' : '/pt/ferramentas';
+const homePath = locale === 'en' ? '/' : '/pt';
+const posts = await getPosts(locale);
+const recentPosts = posts.slice(0, 2);
+const alternates = { en: '/', 'pt-BR': '/pt' };
+
+const utilityTools = tools.filter((tool) => isUtilityTool(tool.id));
+const convertTools = tools.filter((tool) => parseConvertToolId(tool.id));
+
+const popularTools = utilityTools.slice(0, 4).flatMap((tool) => {
+  const meta = TOOL_LOCALES[locale][tool.id];
+  if (!meta) return [];
+  return [
+    {
+      href: toolPath(tool.id, locale),
+      label: meta.label,
+      keyword: meta.seo.keyword,
+      icon: tool.icon,
+    },
+  ];
+});
+
+const steps =
+  locale === 'en'
+    ? [
+        { title: 'Select files', body: 'Choose media from your device. They stay local and secure.' },
+        { title: 'Configure task', body: 'Set output format and compression via WebAssembly.' },
+        { title: 'Process & save', body: 'Your CPU handles the work. Download when ready.' },
+      ]
+    : [
+        { title: 'Selecione arquivos', body: 'Escolha mídia do dispositivo. Tudo permanece local.' },
+        { title: 'Configure a tarefa', body: 'Defina formato e compressão via WebAssembly.' },
+        { title: 'Processe e salve', body: 'Seu CPU faz o trabalho. Baixe quando estiver pronto.' },
+      ];
+
+const faq =
+  locale === 'en'
+    ? [
+        {
+          q: 'Are my files uploaded to a server?',
+          a: 'No. MidiaTools runs entirely in your browser. Your files never leave your device.',
+        },
+        {
+          q: 'Is there a file size limit?',
+          a: 'We do not impose a maximum size or file count. Heavy files use your CPU and memory — at your own risk.',
+        },
+        {
+          q: 'Is MidiaTools free?',
+          a: 'Yes. There is no paid tier, watermark, or account required.',
+        },
+      ]
+    : [
+        {
+          q: 'Meus arquivos são enviados para um servidor?',
+          a: 'Não. O MidiaTools roda inteiramente no navegador. Seus arquivos não saem do dispositivo.',
+        },
+        {
+          q: 'Há limite de tamanho?',
+          a: 'Não impomos tamanho máximo nem quantidade. Arquivos pesados usam CPU e memória do seu aparelho — por sua conta e risco.',
+        },
+        {
+          q: 'O MidiaTools é grátis?',
+          a: 'Sim. Não há plano pago, marca d’água ou cadastro.',
+        },
+      ];
+---
+
+<BaseLayout
+  title={`${t('home.title')} | ${SITE_NAME}`}
+  description={t('home.subtitle')}
+  canonical={homePath}
+  alternates={alternates}
+>
+  <main id="main" class="w-full">
+    <section class="relative overflow-hidden px-margin-mobile pb-8 pt-16 text-center sm:px-margin-desktop sm:pt-24">
+      <div class="mx-auto max-w-3xl">
+        <div
+          class="mb-6 inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container px-3 py-1"
+        >
+          <span class="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="font-mono-label uppercase text-text-secondary">{t('home.privacyBadge')}</span>
+        </div>
+        <h1 class="text-balance font-display text-h1-mobile sm:text-h1">
+          {locale === 'en' ? (
+            <>
+              Convert & compress media<br />
+              <span class="relative inline-block text-accent">
+                in your browser
+                <svg
+                  class="absolute -bottom-1 left-0 h-2 w-full text-accent/50"
+                  viewBox="0 0 200 8"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M0 6 Q50 0 100 6 T200 6"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                </svg>
+              </span>
+            </>
+          ) : (
+            <>
+              Converta e comprima mídia<br />
+              <span class="relative inline-block text-accent">
+                no seu navegador
+                <svg
+                  class="absolute -bottom-1 left-0 h-2 w-full text-accent/50"
+                  viewBox="0 0 200 8"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M0 6 Q50 0 100 6 T200 6"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  />
+                </svg>
+              </span>
+            </>
+          )}
+        </h1>
+        <p class="mx-auto mt-4 max-w-xl text-pretty text-body text-text-secondary">{t('home.subtitle')}</p>
+      </div>
+    </section>
+
+    <div class="mx-auto max-w-container px-margin-mobile sm:px-margin-desktop">
+      <HomeMediaWorkbench locale={locale} client:load />
+    </div>
+
+    <section class="mt-24 border-t border-outline-variant bg-surface-container-lowest px-margin-mobile py-20 sm:px-margin-desktop">
+      <div class="mx-auto grid max-w-container gap-16 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+          <h2 class="font-display text-h2">{locale === 'en' ? 'How it works' : 'Como funciona'}</h2>
+          <p class="mt-2 text-body-sm text-text-secondary">
+            {locale === 'en' ? 'Client-side processing explained.' : 'Processamento no cliente explicado.'}
+          </p>
+          <ol class="relative mt-8 flex flex-col gap-6 pl-0">
+            {
+              steps.map((step, i) => (
+                <li class="flex gap-4">
+                  <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-outline-variant bg-surface font-mono-label text-accent">
+                    {i + 1}
+                  </span>
+                  <div>
+                    <h3 class="text-body font-semibold">{step.title}</h3>
+                    <p class="mt-1 text-body-sm text-text-secondary">{step.body}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+        <div class="lg:col-span-8">
+          <div class="flex items-end justify-between gap-4">
+            <h2 class="font-display text-h2">{t('home.allTools')}</h2>
+            <a href={toolsPath} class="font-mono-label uppercase text-accent hover:underline">
+              {t('home.exploreTools')}
+            </a>
+          </div>
+          <ul class="mt-8 grid gap-4 sm:grid-cols-2">
+            {
+              popularTools.map((item) => (
+                <li>
+                  <a
+                    href={item.href}
+                    class="flex h-full gap-4 rounded-lg border border-outline-variant bg-surface p-6 transition-colors hover:border-accent/50 hover:shadow-overlay"
+                  >
+                    <span class="flex size-12 shrink-0 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-low">
+                      <ToolIcon name={item.icon} class="size-6 text-accent" />
+                    </span>
+                    <span>
+                      <span class="text-body font-medium text-text-primary">{item.label}</span>
+                      <p class="mt-2 text-body-sm text-text-secondary">{item.keyword}</p>
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="mt-6 text-body-sm">
+            <a href={`${toolsPath}#conversions`} class="text-accent hover:underline">
+              {locale === 'en'
+                ? `Browse ${convertTools.length} format conversions`
+                : `Ver ${convertTools.length} conversões de formato`}
+            </a>
+            · {tools.length} {locale === 'en' ? 'tools' : 'ferramentas'}
+          </p>
+        </div>
+      </div>
+    </section>
+
+  {
+    recentPosts.length > 0 && (
+      <section class="mx-auto max-w-container px-margin-mobile py-16 sm:px-margin-desktop">
+        <h2 class="font-display text-h2">Blog</h2>
+        <ul class="mt-6 flex flex-col gap-4">
+          {recentPosts.map((post) => (
+            <li>
+              <a
+                href={locale === 'en' ? `/blog/${post.id}` : `/pt/blog/${post.id}`}
+                class="text-body font-medium text-accent hover:underline"
+              >
+                {post.data.title}
+              </a>
+              <p class="mt-1 text-body-sm text-text-secondary">{post.data.description}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+    <section class="mx-auto max-w-container px-margin-mobile pb-24 sm:px-margin-desktop">
+      <h2 class="font-display text-h2">{t('home.faq')}</h2>
+      <dl class="mt-6 flex flex-col gap-6">
+        {faq.map((item) => (
+          <div class="rounded-lg border border-outline-variant bg-surface p-6">
+            <dt class="text-h3">{item.q}</dt>
+            <dd class="mt-2 text-body text-text-secondary">{item.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </main>
+</BaseLayout>

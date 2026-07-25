@@ -1,0 +1,14 @@
+---
+import { ads } from '@/features/ads/env';
+---
+
+{
+  ads.enabled && (
+    <script
+      is:inline
+      async
+      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ads.client}`}
+      crossorigin="anonymous"
+    />
+  )
+}

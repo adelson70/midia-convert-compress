@@ -1,0 +1,21 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE_NAME } from '@/i18n/config';
+
+const title = `Contact | ${SITE_NAME}`;
+---
+
+<BaseLayout
+  title={title}
+  description="Contact MidiaTools."
+  canonical="/contact"
+  alternates={{ en: '/contact', 'pt-BR': '/pt/contato' }}
+>
+  <main id="main" class="mx-auto max-w-3xl px-6 py-12">
+    <h1 class="text-h1">Contact</h1>
+    <p class="mt-4 text-body text-text-secondary">
+      For support or partnership inquiries, open an issue on the project repository or email the
+      site operator listed in ads.txt when published.
+    </p>
+  </main>
+</BaseLayout>

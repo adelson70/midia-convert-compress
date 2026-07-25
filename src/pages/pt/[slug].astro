@@ -1,0 +1,30 @@
+---
+import ToolPage from '@/components/ToolPage.astro';
+import { tools } from '@/features/tools/registry';
+import { TOOL_LOCALES } from '@/features/tools/locales';
+import { LEGACY_SLUG_ALIASES } from '@/features/media/locales-gen';
+
+export function getStaticPaths() {
+  const seen = new Set<string>();
+  const paths: { params: { slug: string }; props: { toolId: string } }[] = [];
+
+  for (const tool of tools) {
+    const meta = TOOL_LOCALES['pt-BR'][tool.id];
+    if (!meta || seen.has(meta.slug)) continue;
+    seen.add(meta.slug);
+    paths.push({ params: { slug: meta.slug }, props: { toolId: tool.id } });
+  }
+
+  for (const alias of Object.values(LEGACY_SLUG_ALIASES)) {
+    if (seen.has(alias.pt)) continue;
+    seen.add(alias.pt);
+    paths.push({ params: { slug: alias.pt }, props: { toolId: alias.toolId } });
+  }
+
+  return paths;
+}
+
+const { toolId } = Astro.props;
+---
+
+<ToolPage toolId={toolId} locale="pt-BR" />

@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { postPath, getTranslations, type Post } from '@/features/blog/blog';
+import { SITE_NAME, type Locale } from '@/i18n/config';
+import { render } from 'astro:content';
+
+interface Props {
+  post: Post;
+  locale: Locale;
+}
+
+const { post, locale } = Astro.props;
+const { Content } = await render(post);
+const alternates = await getTranslations(post.data.translationKey);
+const canonical = postPath(post.id, locale);
+const title = `${post.data.title} | ${SITE_NAME}`;
+---
+
+<BaseLayout
+  title={title}
+  description={post.data.description}
+  canonical={canonical}
+  alternates={alternates}
+>
+  <main id="main" class="mx-auto max-w-3xl px-6 py-12 sm:py-16">
+    <article class="prose prose-neutral max-w-none dark:prose-invert">
+      <header class="mb-10 border-b border-border pb-8">
+        <h1 class="text-h1">{post.data.title}</h1>
+        <p class="mt-3 text-body text-text-secondary">{post.data.description}</p>
+        <time class="mt-4 block text-caption text-text-secondary" datetime={post.data.publishedAt.toISOString()}>
+          {post.data.publishedAt.toLocaleDateString(locale === 'en' ? 'en-US' : 'pt-BR')}
+        </time>
+      </header>
+      <div class="text-body text-text-primary [&_a]:text-accent [&_a]:underline [&_h2]:mt-10 [&_h2]:text-h2 [&_p]:mt-4 [&_p]:text-text-secondary">
+        <Content />
+      </div>
+    </article>
+  </main>
+</BaseLayout>

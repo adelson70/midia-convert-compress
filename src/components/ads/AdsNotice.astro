@@ -1,0 +1,51 @@
+---
+import { ads } from '@/features/ads/env';
+import { useTranslations } from '@/i18n/ui';
+import { localeFromPath } from '@/i18n/utils';
+
+const t = useTranslations(localeFromPath(Astro.url.pathname));
+---
+
+{
+  ads.enabled && (
+    <div
+      id="ads-notice"
+      data-testid="ads-notice"
+      class="fixed inset-x-0 bottom-0 z-40 border-t border-outline-variant bg-surface-container-high transition-opacity duration-(--duration-base) data-hidden:pointer-events-none data-hidden:opacity-0"
+    >
+      <button
+        type="button"
+        id="ads-notice-dismiss"
+        class="mx-auto flex w-full max-w-container items-center justify-center gap-2 px-6 py-3 text-center font-mono-label uppercase tracking-wide text-text-secondary transition-colors duration-(--duration-fast) hover:bg-surface-hover hover:text-text-primary pointer-coarse:min-h-11"
+        aria-label={t('ads.notice.dismiss')}
+      >
+        {t('ads.notice')}
+      </button>
+    </div>
+  )
+}
+
+{
+  ads.enabled && (
+    <script is:inline>
+      (function () {
+        var STORAGE_KEY = 'midiatools-ads-notice-dismissed';
+        var banner = document.getElementById('ads-notice');
+        var button = document.getElementById('ads-notice-dismiss');
+        if (!banner || !button) return;
+        function hide() {
+          banner.setAttribute('data-hidden', 'true');
+        }
+        try {
+          if (localStorage.getItem(STORAGE_KEY) === '1') hide();
+        } catch (e) {}
+        button.addEventListener('click', function () {
+          try {
+            localStorage.setItem(STORAGE_KEY, '1');
+          } catch (e) {}
+          hide();
+        });
+      })();
+    </script>
+  )
+}

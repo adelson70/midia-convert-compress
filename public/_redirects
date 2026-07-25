@@ -1,0 +1,13 @@
+# Cloudflare Pages redirects. Copied verbatim to dist/ by Astro.
+# Limits: 2100 rules, of which at most 100 may contain a splat or :placeholder.
+#
+# Nothing is required for this site:
+#   - Pages serves dist/404.html for unmatched paths on its own.
+#   - Pages already 308s /about/ to /about, because the build emits about.html
+#     rather than about/index.html (see trailingSlash in astro.config.mjs).
+#
+# Once a custom domain is attached, uncomment the rule below (replacing the
+# project name) so the *.pages.dev production URL cannot be indexed alongside
+# the canonical host. Preview deployments keep their own subdomains.
+#
+# https://<project>.pages.dev/* https://midiatools.abjr.dev/:splat 301!

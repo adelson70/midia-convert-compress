@@ -1,0 +1,192 @@
+---
+import BrandMark from '@/components/brand/BrandMark.astro';
+import ThemeToggle from '@/components/layout/ThemeToggle';
+import SiteSearch from '@/components/search/SiteSearch';
+import { tools, isUtilityTool } from '@/features/tools/registry';
+import { TOOL_LOCALES, toolPath } from '@/features/tools/locales';
+import { getPosts, postPath } from '@/features/blog/blog';
+import { LOCALES, LOCALE_NAME, SITE_NAME, type Locale } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+
+interface Props {
+  locale: Locale;
+  alternates?: Partial<Record<Locale, string>>;
+}
+
+const { locale, alternates } = Astro.props;
+const t = useTranslations(locale);
+const path = Astro.url.pathname;
+
+const toolsPath = locale === 'en' ? '/tools' : '/pt/ferramentas';
+const blogPath = locale === 'en' ? '/blog' : '/pt/blog';
+const homePath = locale === 'en' ? '/' : '/pt';
+
+const switcher = LOCALES.filter((candidate) => candidate !== locale).map((candidate) => ({
+  locale: candidate,
+  name: candidate === 'en' ? 'EN' : 'PT',
+  href: alternates?.[candidate] ?? (candidate === 'en' ? '/' : '/pt'),
+}));
+
+const navItem =
+  'inline-flex min-h-11 items-center rounded-lg px-2.5 text-body-sm text-text-secondary transition-colors duration-(--duration-fast) hover:bg-surface-hover hover:text-text-primary aria-[current=page]:font-medium aria-[current=page]:text-accent';
+
+const posts = await getPosts(locale);
+const searchItems = [
+  ...tools.map((tool) => {
+    const meta = TOOL_LOCALES[locale][tool.id]!;
+    return {
+      title: meta.label,
+      href: toolPath(tool.id, locale),
+      description: meta.seo.description,
+      kind: 'tool' as const,
+    };
+  }),
+  ...posts.map((post) => ({
+    title: post.data.title,
+    href: postPath(post.id, locale),
+    description: post.data.description,
+    kind: 'post' as const,
+  })),
+];
+
+const searchPlaceholder =
+  locale === 'en' ? 'Search tools... / Buscar ferramentas...' : 'Buscar ferramentas... / Search tools...';
+const searchEmpty = locale === 'en' ? 'No results' : 'Nenhum resultado';
+const langLabel = locale === 'en' ? 'EN | PT' : 'PT | EN';
+
+const NAV_TOOLS_PREVIEW = 5;
+const navDropdownTools = tools.filter((tool) => isUtilityTool(tool.id));
+const navToolsPreview = navDropdownTools.slice(0, NAV_TOOLS_PREVIEW);
+const navToolsMore = navDropdownTools.slice(NAV_TOOLS_PREVIEW);
+const toolLinkClass =
+  'flex min-h-11 items-center rounded-md px-3 text-body-sm text-text-primary hover:bg-surface-hover';
+---
+
+<header class="sticky top-0 z-50 border-b border-outline-variant bg-surface">
+  <nav
+    aria-label="Main"
+    class="mx-auto flex h-16 max-w-container items-center justify-between gap-4 px-margin-mobile sm:px-margin-desktop"
+  >
+    <a
+      href={homePath}
+      class="inline-flex shrink-0 items-center gap-2 text-h3 font-display text-text-primary"
+    >
+      <BrandMark class="size-8 text-accent" />
+      {SITE_NAME}
+    </a>
+
+    <div class="hidden items-center gap-gutter lg:flex">
+      <details class="relative">
+        <summary class={`cursor-pointer list-none ${navItem}`}>{t('nav.tools')}</summary>
+        <div
+          class="fixed inset-x-4 z-30 mt-1 max-h-[70vh] overflow-y-auto rounded-lg border border-border bg-surface p-1 shadow-overlay sm:absolute sm:inset-x-auto sm:left-0 sm:w-72"
+          data-tools-nav
+        >
+          {
+            navToolsPreview.map((tool) => {
+              const meta = TOOL_LOCALES[locale][tool.id];
+              if (!meta) return null;
+              return (
+                <a href={toolPath(tool.id, locale)} class={toolLinkClass}>
+                  {meta.label}
+                </a>
+              );
+            })
+          }
+          {
+            navToolsMore.length > 0 && (
+              <div class="hidden border-t border-border pt-1" data-tools-nav-more>
+                {navToolsMore.map((tool) => {
+                  const meta = TOOL_LOCALES[locale][tool.id];
+                  if (!meta) return null;
+                  return (
+                    <a href={toolPath(tool.id, locale)} class={toolLinkClass}>
+                      {meta.label}
+                    </a>
+                  );
+                })}
+              </div>
+            )
+          }
+          {
+            navToolsMore.length > 0 && (
+              <button
+                type="button"
+                class="flex min-h-11 w-full items-center rounded-md px-3 text-left text-body-sm font-medium text-accent hover:bg-surface-hover"
+                data-tools-nav-toggle
+                data-label-more={t('nav.showMore')}
+                data-label-less={t('nav.showLess')}
+                aria-expanded="false"
+              >
+                {t('nav.showMore')}
+              </button>
+            )
+          }
+          <a
+            href={toolsPath}
+            class="flex min-h-11 items-center rounded-md border-t border-border px-3 text-body-sm font-medium text-accent"
+          >
+            {t('nav.allTools')}
+          </a>
+        </div>
+      </details>
+      <a href={toolsPath} class={navItem} aria-current={path === toolsPath ? 'page' : undefined}>
+        {t('nav.allTools')}
+      </a>
+      <a href={blogPath} class={navItem} aria-current={path.startsWith(blogPath) ? 'page' : undefined}>
+        {t('nav.blog')}
+      </a>
+    </div>
+
+    <div class="hidden max-w-md flex-1 md:block">
+      <SiteSearch
+        client:load
+        items={searchItems}
+        placeholder={searchPlaceholder}
+        emptyLabel={searchEmpty}
+      />
+    </div>
+
+    <div class="flex shrink-0 items-center gap-3">
+      <ThemeToggle client:load label={t('nav.theme')} />
+      <div class="hidden h-4 w-px bg-outline-variant sm:block" aria-hidden="true" />
+      <details class="relative">
+        <summary class={`cursor-pointer list-none font-mono-label uppercase ${navItem}`}>
+          {langLabel}
+        </summary>
+        <div class="absolute right-0 z-30 mt-1 w-36 rounded-lg border border-border bg-surface p-1 shadow-overlay">
+          {
+            switcher.map((entry) => (
+              <a
+                href={entry.href}
+                hreflang={entry.locale === 'en' ? 'en' : 'pt-BR'}
+                class="flex min-h-11 items-center rounded-md px-3 text-body-sm hover:bg-surface-hover"
+              >
+                {LOCALE_NAME[entry.locale]}
+              </a>
+            ))
+          }
+        </div>
+      </details>
+    </div>
+  </nav>
+</header>
+
+<script>
+  function initToolsNavToggle(root: HTMLElement) {
+    const toggle = root.querySelector<HTMLButtonElement>('[data-tools-nav-toggle]');
+    const more = root.querySelector<HTMLElement>('[data-tools-nav-more]');
+    if (!toggle || !more) return;
+
+    toggle.addEventListener('click', () => {
+      const open = more.classList.toggle('hidden');
+      const expanded = !open;
+      toggle.setAttribute('aria-expanded', String(expanded));
+      toggle.textContent = expanded
+        ? (toggle.dataset.labelLess ?? 'See less')
+        : (toggle.dataset.labelMore ?? 'See more');
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-tools-nav]').forEach(initToolsNavToggle);
+</script>

@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+
+# Package managers (local store accidentally created in-repo)
+.pnpm-store/
+
+# Build output
+dist/
+
+# Astro
+.astro/
+
+# Cloudflare Wrangler
+.wrangler/
+.dev.vars
+
+# Environment & secrets (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Tests
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# Coverage / typecheck artifacts
+coverage/
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors (optional local overrides)
+.idea/
+*.swp
+*.swo
+*~
+
+# Copied on postinstall from node_modules — do not commit
+public/fonts/
+public/ffmpeg/

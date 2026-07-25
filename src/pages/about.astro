@@ -1,0 +1,21 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE_NAME } from '@/i18n/config';
+
+const title = `About | ${SITE_NAME}`;
+---
+
+<BaseLayout
+  title={title}
+  description="MidiaTools — free client-side media conversion and compression."
+  canonical="/about"
+  alternates={{ en: '/about', 'pt-BR': '/pt/sobre' }}
+>
+  <main id="main" class="mx-auto max-w-3xl px-6 py-12">
+    <h1 class="text-h1">About MidiaTools</h1>
+    <p class="mt-4 text-body text-text-secondary">
+      MidiaTools is a privacy-first toolkit for converting and compressing media in the browser. No
+      uploads, no accounts, no watermarks.
+    </p>
+  </main>
+</BaseLayout>

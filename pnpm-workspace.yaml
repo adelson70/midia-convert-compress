@@ -1,0 +1,4 @@
+allowBuilds:
+  esbuild: true
+  # Fetches the runtime binary used by `wrangler pages dev`.
+  workerd: true

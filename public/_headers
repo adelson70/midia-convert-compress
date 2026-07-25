@@ -1,0 +1,43 @@
+# Cloudflare Pages headers. Copied verbatim to dist/ by Astro.
+# Every matching rule is applied, so /* below adds to the asset rules.
+# Limit: 100 rules per file.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  # Popups keep their opener severed but still open: ad clicks need that.
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+
+# Cross-Origin-Embedder-Policy is deliberately absent. It would buy
+# SharedArrayBuffer (only useful for the multithreaded ffmpeg core, which this
+# app does not use) at the cost of breaking every cross-origin subresource:
+# the ffmpeg core served from jsDelivr and the AdSense frames.
+
+# Hashed filenames: safe to cache forever.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Pinned to a @ffmpeg/core version by path, so also immutable. Only present
+# when the core is served from this origin (see docs/deploy-cloudflare.md).
+/ffmpeg/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Name is stable across Inter upgrades, so a new font would take a year to
+# reach returning visitors. Acceptable: the fallback is the same typeface.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/og/*
+  Cache-Control: public, max-age=86400
+
+# HTML is left on the Pages default (max-age=0, must-revalidate + ETag) so a
+# deploy is visible immediately.
+
+# A Content-Security-Policy is not set here because this app needs blob: worker
+# and script sources for ffmpeg.wasm plus the AdSense origins, and a wrong
+# value fails silently in production. Starting point, to verify in a preview
+# deployment before enabling:
+#
+#   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' blob: https://pagead2.googlesyndication.com https://cdn.jsdelivr.net; worker-src 'self' blob:; connect-src 'self' blob: data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com; object-src 'none'; base-uri 'self'

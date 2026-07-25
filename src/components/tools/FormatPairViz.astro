@@ -1,0 +1,41 @@
+---
+import { getFormat } from '@/features/media/format-catalog';
+import type { FormatId } from '@/features/media/types';
+import { useTranslations } from '@/i18n/ui';
+import type { Locale } from '@/i18n/config';
+
+interface Props {
+  from: FormatId;
+  to: FormatId;
+  locale: Locale;
+}
+
+const { from, to, locale } = Astro.props;
+const t = useTranslations(locale);
+const fromSpec = getFormat(from);
+const toSpec = getFormat(to);
+const fromLabel = fromSpec ? (locale === 'en' ? fromSpec.labelEn : fromSpec.labelPt) : from.toUpperCase();
+const toLabel = toSpec ? (locale === 'en' ? toSpec.labelEn : toSpec.labelPt) : to.toUpperCase();
+---
+
+<section class="rounded-workshop-lg border border-outline-variant bg-surface-container p-6">
+  <h2 class="font-mono-label uppercase text-outline">{t('page.formatPreview')}</h2>
+  <div class="mt-6 flex items-center justify-center gap-3">
+    <div
+      class="flex min-h-24 min-w-[5.5rem] rotate-[-4deg] flex-col items-center justify-center rounded-lg border border-outline-variant bg-surface px-4 py-3 shadow-overlay"
+    >
+      <span class="font-mono-label text-outline">.{fromSpec?.ext ?? from}</span>
+      <span class="mt-1 text-h3 font-display text-text-primary">{fromLabel}</span>
+    </div>
+    <div class="flex flex-col items-center gap-1 px-1">
+      <span class="text-body-sm text-accent" aria-hidden="true">→</span>
+      <span class="font-mono-label text-[0.65rem] text-text-secondary">{t('page.wasmBadge')}</span>
+    </div>
+    <div
+      class="flex min-h-24 min-w-[5.5rem] rotate-[4deg] flex-col items-center justify-center rounded-lg border border-accent/40 bg-surface px-4 py-3 shadow-overlay"
+    >
+      <span class="font-mono-label text-accent">.{toSpec?.ext ?? to}</span>
+      <span class="mt-1 text-h3 font-display text-text-primary">{toLabel}</span>
+    </div>
+  </div>
+</section>

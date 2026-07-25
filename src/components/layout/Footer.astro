@@ -1,0 +1,74 @@
+---
+import { tools } from '@/features/tools/registry';
+import { TOOL_LOCALES, toolPath } from '@/features/tools/locales';
+import { CATEGORY_LABEL, TOOL_CATEGORIES, type Locale } from '@/i18n/config';
+import { useTranslations } from '@/i18n/ui';
+import { getToolsByCategory } from '@/features/tools/registry';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const year = new Date().getFullYear();
+const toolsPath = locale === 'en' ? '/tools' : '/pt/ferramentas';
+const prefix = locale === 'en' ? '' : '/pt';
+
+const footerLinks = [
+  { href: `${prefix}/privacy`, label: t('footer.privacy') },
+  { href: `${prefix}/cookies`, label: t('footer.cookies') },
+  { href: `${prefix}/terms`, label: t('footer.terms') },
+  { href: '/llms.txt', label: t('footer.forAi') },
+];
+---
+
+<footer class="mt-20 border-t border-outline-variant bg-surface">
+  <div class="mx-auto max-w-container px-margin-mobile py-12 sm:px-margin-desktop">
+    <div class="mb-16 grid grid-cols-2 gap-gutter md:grid-cols-3 lg:grid-cols-5">
+      {
+        TOOL_CATEGORIES.map((category) => {
+          const categoryTools = getToolsByCategory(category).slice(0, 5);
+          if (categoryTools.length === 0) return null;
+          return (
+            <div class="flex flex-col gap-2">
+              <h2 class="mb-2 font-mono-label uppercase text-text-secondary">
+                {CATEGORY_LABEL[locale][category]}
+              </h2>
+              {categoryTools.map((tool) => {
+                const meta = TOOL_LOCALES[locale][tool.id];
+                if (!meta) return null;
+                return (
+                  <a
+                    href={toolPath(tool.id, locale)}
+                    class="text-body-sm text-text-secondary hover:text-accent"
+                  >
+                    {meta.label}
+                  </a>
+                );
+              })}
+            </div>
+          );
+        })
+      }
+    </div>
+
+    <div class="mb-12 rounded-lg border border-outline-variant bg-surface-container p-6">
+      <h2 class="font-display text-h3">{t('footer.howItWorks')}</h2>
+      <p class="mt-2 max-w-2xl text-body-sm text-text-secondary">{t('footer.explanation')}</p>
+    </div>
+
+    <div class="flex flex-col items-center justify-between gap-4 border-t border-outline-variant pt-8 md:flex-row">
+      <p class="font-mono-label text-text-secondary">
+        © {year} MidiaTools. {t('footer.rights')}
+      </p>
+      <div class="flex flex-wrap justify-center gap-6">
+        {footerLinks.map((link) => (
+          <a href={link.href} class="font-mono-label text-text-secondary hover:text-text-primary">
+            {link.label}
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</footer>

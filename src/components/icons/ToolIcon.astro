@@ -1,0 +1,12 @@
+---
+import { toolIconSvg } from '@/lib/tool-icon-svgs';
+
+interface Props {
+  name: string;
+  class?: string;
+}
+
+const { name, class: className = 'size-6 text-accent' } = Astro.props;
+---
+
+<span class:list={['inline-flex shrink-0', className]} set:html={toolIconSvg(name)} />

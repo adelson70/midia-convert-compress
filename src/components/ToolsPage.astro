@@ -1,0 +1,170 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { tools } from '@/features/tools/registry';
+import { TOOL_LOCALES, toolPath } from '@/features/tools/locales';
+import { parseConvertToolId } from '@/features/media/types';
+import { isUtilityTool } from '@/features/tools/registry';
+import { CATEGORY_LABEL, SITE_NAME, TOOL_CATEGORIES, type Locale } from '@/i18n/config';
+import { getToolsByCategory } from '@/features/tools/registry';
+import ToolIcon from '@/components/icons/ToolIcon.astro';
+import { useTranslations } from '@/i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const homePath = locale === 'en' ? '/' : '/pt';
+const toolsPath = locale === 'en' ? '/tools' : '/pt/ferramentas';
+const title = `${t('tools.title')} | ${SITE_NAME}`;
+const description = t('tools.lead');
+const alternates = { en: '/tools', 'pt-BR': '/pt/ferramentas' };
+
+const convertTools = tools.filter((tool) => parseConvertToolId(tool.id));
+const kinds = ['image', 'audio', 'video'] as const;
+
+const matrixSamples = convertTools.slice(0, 18);
+---
+
+<BaseLayout title={title} description={description} canonical={toolsPath} alternates={alternates}>
+  <main id="main" class="mx-auto max-w-container px-margin-mobile py-12 sm:px-margin-desktop sm:py-16">
+    <section class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+      <div class="max-w-3xl">
+        <h1 class="font-display text-h1">{t('tools.title')}</h1>
+        <p class="mt-4 max-w-2xl text-body text-text-secondary">{t('tools.lead')}</p>
+        <p class="mt-2 font-mono-label text-text-secondary">
+          {tools.length} {locale === 'en' ? 'tools' : 'ferramentas'}
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {
+          kinds.map((kind) => (
+            <a
+              href={`#${kind}`}
+              class="rounded-lg border border-outline-variant bg-surface-container px-4 py-2 font-mono-label uppercase text-text-primary transition-colors hover:bg-surface-container-high"
+            >
+              {CATEGORY_LABEL[locale][kind]}
+            </a>
+          ))
+        }
+        <a
+          href="#conversions"
+          class="rounded-lg border border-outline-variant bg-surface-container px-4 py-2 font-mono-label uppercase text-text-primary transition-colors hover:bg-surface-container-high"
+        >
+          {locale === 'en' ? 'Matrix' : 'Matriz'}
+        </a>
+      </div>
+    </section>
+
+    <div class="mt-16 flex flex-col gap-16">
+      {
+        TOOL_CATEGORIES.map((category) => {
+          const categoryTools = getToolsByCategory(category).filter((tool) => isUtilityTool(tool.id));
+          if (categoryTools.length === 0) return null;
+          return (
+            <section id={category} class="scroll-mt-24">
+              <h2 class="font-display text-h2">{CATEGORY_LABEL[locale][category]}</h2>
+              <ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {categoryTools.map((tool) => {
+                  const meta = TOOL_LOCALES[locale][tool.id];
+                  if (!meta) return null;
+                  return (
+                    <li>
+                      <a
+                        href={toolPath(tool.id, locale)}
+                        class="flex h-full flex-col border border-outline-variant bg-surface p-6 transition-colors hover:border-accent hover:shadow-overlay"
+                      >
+                        <span class="mb-4 flex size-10 items-center justify-center rounded-lg border border-outline-variant bg-surface-container-low">
+                          <ToolIcon name={tool.icon} class="size-5 text-accent" />
+                        </span>
+                        <span class="mb-2 font-mono-label uppercase text-outline">Utility</span>
+                        <span class="text-h3 font-display text-text-primary">{meta.label}</span>
+                        <p class="mt-2 flex-grow text-body-sm text-text-secondary">{meta.seo.keyword}</p>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })
+      }
+
+      <section
+        id="conversions"
+        class="scroll-mt-24 border-y border-outline-variant bg-surface-container px-6 py-12 sm:-mx-margin-desktop sm:px-margin-desktop"
+      >
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 class="font-display text-h2">
+              {locale === 'en' ? 'Direct Conversion Matrix' : 'Matriz de conversão direta'}
+            </h2>
+            <p class="mt-2 text-body text-text-secondary">
+              {locale === 'en'
+                ? 'Rapid access routes for specific format pairs.'
+                : 'Rotas rápidas para pares de formato.'}
+            </p>
+          </div>
+          <span class="hidden font-mono-label uppercase tracking-widest text-outline md:block">
+            [ MATRIX_ACTIVE ]
+          </span>
+        </div>
+        <p class="mt-2 font-mono-label text-text-secondary">
+          {convertTools.length} {locale === 'en' ? 'pairs' : 'pares'}
+        </p>
+        <ul class="mt-8 grid gap-x-6 gap-y-0 sm:grid-cols-2 lg:grid-cols-3">
+          {
+            matrixSamples.map((tool) => {
+              const meta = TOOL_LOCALES[locale][tool.id];
+              if (!meta) return null;
+              return (
+                <li class="border-b border-outline-variant/40 py-3">
+                  <a
+                    href={toolPath(tool.id, locale)}
+                    class="group flex items-center justify-between font-mono-label text-text-primary hover:text-accent"
+                  >
+                    <span>{meta.label}</span>
+                    <span class="opacity-0 transition-opacity group-hover:opacity-100">→</span>
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+        <p class="mt-8 text-body-sm">
+          <a href={toolsPath} class="text-accent hover:underline">
+            {locale === 'en' ? 'View all conversions in categories below' : 'Ver todas as conversões por categoria'}
+          </a>
+        </p>
+        {
+          kinds.map((kind) => {
+            const subset = convertTools.filter((tool) => parseConvertToolId(tool.id)?.kind === kind);
+            return (
+              <div class="mt-10" id={`${kind}-conversions`}>
+                <h3 class="font-display text-h3">{CATEGORY_LABEL[locale][kind]}</h3>
+                <ul class="mt-3 columns-1 gap-x-6 sm:columns-2 lg:columns-3">
+                  {subset.map((tool) => {
+                    const meta = TOOL_LOCALES[locale][tool.id];
+                    if (!meta) return null;
+                    return (
+                      <li class="mb-2 break-inside-avoid">
+                        <a href={toolPath(tool.id, locale)} class="text-body-sm text-accent hover:underline">
+                          {meta.label}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })
+        }
+      </section>
+    </div>
+
+    <p class="mt-12 text-body-sm text-text-secondary">
+      <a href={homePath} class="text-accent hover:underline">{SITE_NAME}</a>
+    </p>
+  </main>
+</BaseLayout>

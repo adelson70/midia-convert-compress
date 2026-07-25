@@ -1,0 +1,23 @@
+---
+import LegalPage from '@/components/LegalPage.astro';
+---
+
+<LegalPage
+  locale="en"
+  pageTitle="Privacy Policy"
+  description="How MidiaTools handles data: client-side processing, cookies, and optional advertising."
+  canonical="/privacy"
+  alternates={{ en: '/privacy', 'pt-BR': '/pt/privacidade' }}
+>
+  <p>
+    MidiaTools processes your files locally in your browser. We do not upload, store, or analyze your
+    media on our servers.
+  </p>
+  <h2>Analytics and ads</h2>
+  <p>
+    When configured, Google AdSense may set cookies and collect usage data according to Google’s
+    policies. You can manage ad personalization in your Google account settings.
+  </p>
+  <h2>Contact</h2>
+  <p>Questions: see the <a href="/contact">contact page</a>.</p>
+</LegalPage>
