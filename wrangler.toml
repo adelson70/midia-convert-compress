@@ -1,10 +1,11 @@
-# Cloudflare Pages project config, used by `wrangler pages deploy` and by the
-# Pages build when deploying from Git. Rename `name` to match the project
-# created in the Cloudflare dashboard.
+# Static Astro site on Cloudflare Workers (assets), same pattern as qrcodehub.
+# `name` must match the Worker created in the Cloudflare dashboard.
 name = "midiatools"
-pages_build_output_dir = "dist"
 compatibility_date = "2026-07-24"
 
-# This is a fully static site: no Pages Functions, no bindings, no runtime
-# variables. Build-time variables (PUBLIC_ADSENSE_CLIENT, PUBLIC_GSC_VERIFICATION,
-# PUBLIC_FFMPEG_CORE_BASE) belong in the dashboard build settings, not here.
+[assets]
+directory = "./dist"
+
+# No Worker script, bindings, or runtime env. Build-time variables
+# (PUBLIC_ADSENSE_CLIENT, PUBLIC_GSC_VERIFICATION, PUBLIC_FFMPEG_CORE_BASE)
+# belong in the dashboard build settings or .env when building locally.

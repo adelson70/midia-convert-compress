@@ -1,38 +1,39 @@
-# Deploying to Cloudflare Pages
+# Deploying to Cloudflare Workers (static assets)
 
 The site is fully static: `astro build` emits HTML, hashed assets and a sitemap,
-and every tool runs in the browser. Pages serves it as-is, with no Functions,
-no bindings and no runtime environment.
+and every tool runs in the browser. Wrangler uploads `dist/` as Worker **assets**
+(same approach as qrcodehub), with no Worker script, Functions, or bindings.
 
-## Build settings
+## Cloudflare dashboard (Git → Worker)
 
-| Setting               | Value                     |
-| --------------------- | ------------------------- |
-| Build command         | `pnpm build:pages`        |
-| Build output          | `dist`                    |
-| Root directory        | `/`                       |
-| Build system version  | 3 (latest)                |
+| Setting              | Value                      |
+| -------------------- | -------------------------- |
+| Build command        | `pnpm build:pages`         |
+| Deploy command       | `pnpm exec wrangler deploy` or `npx wrangler deploy` |
+| Root directory       | `/`                        |
+| Build system version | 3 (latest)                 |
 
-`dist` is also declared in `wrangler.toml` (`pages_build_output_dir`), which
-takes precedence over the dashboard field.
+There is no separate “output directory” field: `wrangler.toml` points at `./dist`
+via `[assets]`.
 
-Use `pnpm build:pages`, not `pnpm build` — see [The 25 MiB
-limit](#the-25-mib-limit) below.
+Use `pnpm build:pages`, not `pnpm build` — see [The 25 MiB limit](#the-25-mib-limit).
 
 Node comes from `.node-version` (22.22.2). pnpm comes from the `packageManager`
 field on build system version 3; on older images set `PNPM_VERSION=11.15.1`.
 
+`wrangler.toml` `name` must match the Worker name in the dashboard (default in
+repo: `midiatools`).
+
 ## Environment variables
 
-Set these as **build-time** variables in the dashboard (Settings → Environment
-variables), for Production and Preview. They are inlined by Astro at build time;
-`wrangler.toml` is not involved.
+Set these as **build-time** variables in the dashboard (Production and Preview).
+They are inlined by Astro at build time; `wrangler.toml` is not involved.
 
-| Variable                  | Required | Purpose                                              |
-| ------------------------- | -------- | ---------------------------------------------------- |
-| `PUBLIC_FFMPEG_CORE_BASE` | yes      | Origin of `ffmpeg-core.js` / `.wasm`                  |
-| `PUBLIC_ADSENSE_CLIENT`   | no       | AdSense publisher ID; ads are off when unset          |
-| `PUBLIC_GSC_VERIFICATION` | no       | Search Console meta tag                               |
+| Variable                  | Required | Purpose                                      |
+| ------------------------- | -------- | -------------------------------------------- |
+| `PUBLIC_FFMPEG_CORE_BASE` | yes      | Origin of `ffmpeg-core.js` / `.wasm`         |
+| `PUBLIC_ADSENSE_CLIENT`   | no       | AdSense publisher ID; ads off when unset     |
+| `PUBLIC_GSC_VERIFICATION` | no       | Search Console meta tag                      |
 
 Recommended value:
 
@@ -41,80 +42,54 @@ PUBLIC_FFMPEG_CORE_BASE=https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/e
 ```
 
 If `NODE_ENV=production` is set in the build environment, pnpm skips
-devDependencies. The build tolerates that — everything it needs, including the
-Inter font package, is a regular dependency — but `astro check` and the tests
+devDependencies. The build tolerates that for deploy, but `astro check` and tests
 will not run there.
 
 ## The 25 MiB limit
 
-`@ffmpeg/core`'s `ffmpeg-core.wasm` is about 30 MB. Pages rejects any single
-file over 25 MiB, and it does so during upload, after a green build.
+`@ffmpeg/core`'s `ffmpeg-core.wasm` is about 30 MB. Cloudflare rejects any single
+uploaded asset over 25 MiB.
 
-`postinstall` copies the core into `public/ffmpeg/<version>/` so local dev and
-`astro preview` serve it from the same origin. `pnpm build:pages` builds
-normally, then deletes `dist/ffmpeg` (`scripts/pages-prune.mjs`) and verifies the
-output against every Pages limit (`scripts/check-pages-limits.mjs`). At runtime
-the client loads the core from `PUBLIC_FFMPEG_CORE_BASE`; with that unset it
-probes this origin, gets a 404, and falls back to jsDelivr — correct, but it
-costs a wasted request and logs a 404, so set the variable.
+`postinstall` copies the core into `public/ffmpeg/<version>/` for local dev.
+`pnpm build:pages` builds, then deletes `dist/ffmpeg` (`scripts/pages-prune.mjs`)
+and verifies the output (`scripts/check-pages-limits.mjs`). At runtime the client
+loads the core from `PUBLIC_FFMPEG_CORE_BASE`.
 
-Files still never leave the device. Only the engine is downloaded.
+## Headers and redirects
 
-To keep the engine first-party, upload `ffmpeg-core.js` and `ffmpeg-core.wasm`
-to R2 (no per-object size limit), serve them from a public bucket domain with
-`Access-Control-Allow-Origin` set, and point `PUBLIC_FFMPEG_CORE_BASE` there.
-
-## Headers
-
-`public/_headers` ships security headers and immutable caching for `/_astro/*`,
-`/fonts/*` and `/og/*`. HTML keeps the Pages default (`max-age=0,
-must-revalidate` plus ETag) so a deploy is live immediately.
-
-`Cross-Origin-Embedder-Policy` is deliberately not set. It would enable
-`SharedArrayBuffer`, which only the multithreaded ffmpeg core needs — this app
-uses the single-threaded one — and it would block the CDN core and the AdSense
-frames.
-
-There is no `Content-Security-Policy`. A starting point is commented at the
-bottom of `public/_headers`; validate it in a preview deployment first, because
-ffmpeg.wasm needs `blob:` workers and scripts.
+`public/_headers` and `public/_redirects` are copied into `dist/` and applied when
+served through Wrangler. `pnpm pages:preview` runs `wrangler dev` on the built
+`dist/` — `astro preview` does not apply them.
 
 ## Custom domain
 
 Canonical origin is `https://midiatools.abjr.dev`
-(`src/features/seo/canonical-site.mjs`). It is baked into canonical tags, the
-sitemap, `robots.txt` and the RSS feed, so it must match the custom domain
-attached to the project.
+(`src/features/seo/canonical-site.mjs`). Attach that domain to the Worker in the
+dashboard.
 
-Pages derives its canonical URL form from the file layout: `about/index.html`
-is served at `/about/` and `/about` is 308'd to it, while `about.html` is served
-at `/about` and the slashed form is 308'd away. Canonical tags and internal
-links here are written without the slash, so `astro.config.mjs` sets
-`trailingSlash: 'never'` with `build.format: 'file'` to produce the second
-layout. Changing either would make every indexed URL a redirect.
+`astro.config.mjs` uses `trailingSlash: 'never'` and `build.format: 'file'` so
+URLs match canonical tags without extra slashes.
 
-Once the domain is attached, uncomment the rule in `public/_redirects` to
-301 the `*.pages.dev` production URL to the canonical host, so it is not indexed
-as a duplicate.
+After the custom domain is live, add a redirect from the default `*.workers.dev`
+URL to the canonical host in `public/_redirects` if you want to avoid duplicate
+indexing.
 
 ## Deploying from the CLI
 
 ```bash
-pnpm dlx wrangler login      # once
-pnpm pages:deploy            # build:pages + wrangler pages deploy
+pnpm dlx wrangler login   # once
+pnpm pages:deploy         # build:pages + wrangler deploy
+# or
+pnpm build:pages && pnpm deploy
 ```
 
-Local variables come from `.env`, not from the dashboard, so a CLI deploy needs
-`PUBLIC_FFMPEG_CORE_BASE` set there too.
+Local builds need `PUBLIC_FFMPEG_CORE_BASE` in `.env` when you care about ffmpeg
+loading without a 404 probe.
 
-`pnpm pages:preview` runs the built output through `wrangler pages dev`, which
-applies `_headers` and `_redirects` — `astro preview` does not.
+## Checklist
 
-## Checklist for a first deploy
-
-1. Create the Pages project and point it at the repository.
-2. Build command `pnpm build:pages`, output `dist`, build system version 3.
-3. Add `PUBLIC_FFMPEG_CORE_BASE` for Production and Preview.
+1. Create the Worker project and connect the repository.
+2. Build `pnpm build:pages`, deploy `pnpm exec wrangler deploy`.
+3. Set `PUBLIC_FFMPEG_CORE_BASE` for Production and Preview builds.
 4. Attach `midiatools.abjr.dev` and wait for the certificate.
-5. Uncomment the `pages.dev` redirect in `public/_redirects` and redeploy.
-6. Load a video tool and confirm the engine loads and a conversion completes.
+5. Smoke-test a video/audio tool (engine loads from the CDN URL).

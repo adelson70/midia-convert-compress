@@ -19,10 +19,13 @@ Requires Node ≥ 22. Canonical site: `https://midiatools.abjr.dev` (see `src/fe
 
 ## Deploy
 
-Cloudflare Pages, build command `pnpm build:pages`, output `dist`. Use that
-command rather than `pnpm build`: it drops the vendored ffmpeg core, which
-exceeds the 25 MiB per-file limit, and checks the output against every Pages
-limit. Full setup in [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md).
+Cloudflare **Workers** (static `dist/` assets), same flow as qrcodehub:
+
+- **Build:** `pnpm build:pages`
+- **Deploy:** `pnpm exec wrangler deploy` (or `pnpm pages:deploy` for both)
+
+Use `build:pages` rather than `pnpm build` so the vendored ffmpeg core is pruned
+before upload. Details in [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md).
 
 ## Optional env
 

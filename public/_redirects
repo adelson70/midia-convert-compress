@@ -1,4 +1,4 @@
-# Cloudflare Pages redirects. Copied verbatim to dist/ by Astro.
+# Cloudflare redirects (Workers assets / Pages). Copied to dist/ by Astro.
 # Limits: 2100 rules, of which at most 100 may contain a splat or :placeholder.
 #
 # Nothing is required for this site:
