@@ -4,11 +4,42 @@ import { ads } from '@/features/ads/env';
 
 {
   ads.enabled && (
-    <script
-      is:inline
-      async
-      src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ads.client}`}
-      crossorigin="anonymous"
-    />
+    <>
+      <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
+      <link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin />
+      <script is:inline define:vars={{ clientId: ads.client }}>
+        (function () {
+          var loaded = false;
+          var src =
+            'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' +
+            encodeURIComponent(clientId);
+          var interactionEvents = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+          var listenerOpts = { passive: true, capture: true };
+
+          function load() {
+            if (loaded) return;
+            loaded = true;
+            var script = document.createElement('script');
+            script.async = true;
+            script.src = src;
+            script.crossOrigin = 'anonymous';
+            document.head.appendChild(script);
+            interactionEvents.forEach(function (type) {
+              window.removeEventListener(type, load, listenerOpts);
+            });
+          }
+
+          if ('requestIdleCallback' in window) {
+            requestIdleCallback(load, { timeout: 4000 });
+          } else {
+            setTimeout(load, 4000);
+          }
+
+          interactionEvents.forEach(function (type) {
+            window.addEventListener(type, load, listenerOpts);
+          });
+        })();
+      </script>
+    </>
   )
 }

@@ -140,7 +140,7 @@ const toolLinkClass =
 
     <div class="hidden max-w-md flex-1 md:block">
       <SiteSearch
-        client:load
+        client:media="(min-width: 768px)"
         items={searchItems}
         placeholder={searchPlaceholder}
         emptyLabel={searchEmpty}
@@ -148,7 +148,7 @@ const toolLinkClass =
     </div>
 
     <div class="flex shrink-0 items-center gap-3">
-      <ThemeToggle client:load label={t('nav.theme')} />
+      <ThemeToggle client:idle label={t('nav.theme')} />
       <div class="hidden h-4 w-px bg-outline-variant sm:block" aria-hidden="true" />
       <details class="relative">
         <summary class={`cursor-pointer list-none font-mono-label uppercase ${navItem}`}>
